@@ -197,3 +197,7 @@ Checklist:
 [ ] packed/<dataset>.npy + .json generados
 [ ] tamaño del paquete anotado para pasarle --size a train.py
 ```
+
+---
+
+> Glosario: [términos de ML y del proyecto](../glossary.md).

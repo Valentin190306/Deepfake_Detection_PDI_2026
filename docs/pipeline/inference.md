@@ -180,3 +180,7 @@ Checklist:
 [ ] mirar el mapa, no solo el número
 [ ] anotar que una probabilidad no es una prueba legal
 ```
+
+---
+
+> Glosario: [logit, probabilidad, umbral, score](../glossary.md).

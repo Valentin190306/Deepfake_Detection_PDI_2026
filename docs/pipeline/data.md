@@ -170,5 +170,6 @@ Checklist:
 
 - [E6 — Agrupamiento por contenido](../experiments/E6-content-grouping.md)
 - [E7 — `--pairs balanced`](../experiments/E7-pairs-balanced.md)
+- [Glosario de términos](../glossary.md)
 - Código: `src/prepare_imd2020.py`, `src/prepare_coco_inpaint.py`,
   `src/merge_manifests.py`

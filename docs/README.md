@@ -19,6 +19,11 @@ Guía del flujo actual, etapa por etapa:
 Si es la primera vez que ves el repo, el orden recomendado es: mapa general →
 datos → TruFor → entrenamiento → evaluación.
 
+## Glosario
+
+- [Glosario de términos de machine learning](glossary.md): loss, logit, prior,
+  residual, AUC, balanced accuracy, fine-tuning y el vocabulario del proyecto.
+
 ## Experimentos
 
 - [Índice de experimentos](experiments/README.md)

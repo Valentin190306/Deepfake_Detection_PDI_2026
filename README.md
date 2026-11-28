@@ -36,6 +36,7 @@ Swin-T preentrenado, stem 3→5 (RGB + mapa + confianza)  ──►  P(manipulad
 
 > **Documentación detallada:** [índice de `docs/`](docs/README.md) ·
 > [pipeline etapa por etapa](docs/pipeline/README.md) ·
+> [glosario de términos](docs/glossary.md) ·
 > [registro de experimentos](docs/experiments/README.md).
 
 ---
@@ -180,6 +181,7 @@ memoria, bajalo. COCOInpaint ya viene a 512×512, así que no lo necesita.
 | [inferencia](docs/pipeline/inference.md) | `detect.py` (TruFor) y pipeline completo en el notebook |
 | [Colab](docs/pipeline/colab.md) | orden de celdas, variables, reanudación, tiempos |
 | [históricos](docs/pipeline/legacy.md) | TruFor-only, ViT desde cero, runner local |
+| [glosario](docs/glossary.md) | loss, logit, prior, residual, AUC, balanced accuracy y el vocabulario del proyecto |
 
 ### 3.3 Reglas de oro
 

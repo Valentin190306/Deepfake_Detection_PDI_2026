@@ -176,3 +176,4 @@ Checklist:
 - [Entrenamiento](training.md)
 - [Evaluación](evaluation.md)
 - [Inferencia](inference.md)
+- [Glosario de términos](../glossary.md)

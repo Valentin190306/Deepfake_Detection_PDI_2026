@@ -215,3 +215,7 @@ Checklist:
 [ ] IC por bootstrap reportado
 [ ] errores de la galería mirados, no solo el número global
 ```
+
+---
+
+> Glosario: [AUC, balanced accuracy, bootstrap, umbral](../glossary.md).

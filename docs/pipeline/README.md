@@ -132,7 +132,9 @@ runs/
       galeria.png
 ```
 
-## Glosario corto
+## Glosario del proyecto (resumen)
+
+> Definiciones completas de ML y del proyecto: [glosario](../glossary.md).
 
 - **manifest**: CSV con `file`, `mask`, `label`, `group`, `source`, `width`,
   `height`. El merged agrega `dataset` y `packed`.

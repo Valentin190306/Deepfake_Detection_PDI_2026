@@ -152,3 +152,4 @@ Lo que **no** conviene rescatar:
 - [E3 — Loss auxiliar](../experiments/E3-aux-loss.md)
 - [E5 — Pipeline local con InpaintCOCO](../experiments/E5-local-inpaintcoco.md)
 - [Estado de las ramas](../experiments/README.md)
+- [Glosario de términos](../glossary.md)

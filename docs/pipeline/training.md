@@ -253,3 +253,7 @@ Checklist:
 [ ] log.csv y best.pt guardados
 [ ] seed y comando anotados para poder repetir
 ```
+
+---
+
+> Glosario: [loss, logit, prior, residual, fine-tuning](../glossary.md).
