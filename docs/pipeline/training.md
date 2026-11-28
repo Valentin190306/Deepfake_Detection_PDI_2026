@@ -158,6 +158,58 @@ El augment es **solo geométrico**: flips y rot90, aplicados igual a los 5 canal
 Nada fotométrico después de TruFor: desincronizaría los mapas. Para simular
 recompresión hay que usar una variante y volver a extraer.
 
+### Épocas, batches y steps
+
+Números redondos solo para el ejemplo; el split real es por grupos, así que la
+proporción de imágenes no es exacta.
+
+```text
+                       ┌─────────────────────────────────┐
+                       │ SPLIT val (256, ejemplo)        │
+                       │ solo forward, sin update        │
+                       │ → métricas, umbral, best.pt     │
+                       └───────────────▲─────────────────┘
+                                       │ después de cada época
+DATASET (manifest)                     │
+│                                      │
+└── SPLIT train (768, ejemplo)         │
+    │                                  │
+    ├── ÉPOCA 1 ───────────────────────┤
+    │   ├── batch 1  (16) → step 1     │
+    │   ├── batch 2  (16) → step 2     │
+    │   ├── ...                        │
+    │   └── batch 48 (16) → step 48    │
+    │                                  │
+    ├── ÉPOCA 2 ───────────────────────┤
+    │   └── ...                        │
+    │                                  │
+    └── ÉPOCA 150 ─────────────────────┘
+```
+
+| Término | Qué es | En `train.py` |
+|---|---|---|
+| **split** | partición train/val/test | `make_splits()`, `--val-frac` |
+| **batch** | grupo de imágenes que se procesa junto | `--bs` |
+| **step** | un batch: forward + backward | vuelta del `for` sobre `train_dl` |
+| **update** | actualización de pesos | `opt.step()`, cada `--grad-accum` steps |
+| **época** | una pasada completa por train | `--epochs` |
+
+```text
+steps/época   = floor(N_train / B)          # train usa drop_last=True
+updates/época = ceil(steps/época / grad_accum)
+```
+
+- El train descarta el último batch incompleto (`drop_last=True`); la validación
+  lo conserva.
+- `--limit-steps` corta el **train** de cada época a N batches para el smoke test;
+  la validación se mide completa.
+- `--grad-accum` acumula N batches antes de un `opt.step()`. `--limit-steps`
+  cuenta batches, no updates.
+- El scheduler avanza una vez por época (`sched.step()`), así que `--warmup` y el
+  coseno se cuentan en épocas.
+- La validación corre después de cada época, solo con forward: no actualiza pesos,
+  pero calcula métricas, umbral y `best.pt`.
+
 ## Qué produce
 
 ```text
