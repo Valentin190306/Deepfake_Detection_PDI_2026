@@ -60,6 +60,10 @@ runs/<run>/eval/metrics.json + predictions.csv + figuras
 | 6 | Evaluar | [evaluation.md](evaluation.md) | `eval.py` | checkpoint + manifest | `runs/<run>/eval/` |
 | 7 | Predecir | [inferencia](inference.md) | notebook (pipeline completo) o `detect.py` (TruFor solo) | imagen(es) | scores / figuras |
 
+En la etapa 2, los mapas de TruFor se normalizan a `S×S` con **squash** (se
+estiran, sin padding ni crop) antes de guardarse en el cache. El detalle está en
+[trufor.md](trufor.md), sección “Normalización de los mapas”.
+
 ## Camino rápido
 
 Comandos del flujo completo, con los paths del README. Los placeholders están

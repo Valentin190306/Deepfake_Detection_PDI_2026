@@ -3,12 +3,12 @@
 Por qué existe este paso
 ------------------------
 TruFor devuelve los mapas a resolución nativa (hasta ~3000x4400 en IMD2020).
-Guardarlos así ocuparía decenas de GB y el ViT igual necesita una entrada de
-tamaño fijo, así que la normalización se hace UNA sola vez, inmediatamente
-después de TruFor, y se cachea el resultado ya listo para entrenar.
+Guardarlos así ocuparía decenas de GB y el clasificador igual necesita una
+entrada de tamaño fijo, así que la normalización se hace UNA sola vez,
+inmediatamente después de TruFor, y se cachea el resultado listo para entrenar.
 
-Política (ver README, "Normalización de tamaño")
------------------------------------------------
+Política (ver docs/pipeline/trufor.md, "Normalización de los mapas")
+----------------------------------------------------------------------
 El presupuesto de píxeles es SxS: cualquier método descarta la misma cantidad
 de información, lo que cambia es *cómo*. Por eso:
 

@@ -67,6 +67,54 @@ La normalización se hace una sola vez, inmediatamente después de TruFor.
 `area` conserva la forma pero diluye regiones chicas; `max` conserva el pico pero
 engorda el área. El promedio conserva las dos cosas.
 
+### Resize “squash”
+
+“Squash” no es un algoritmo de ML: es la política de resize que estira el mapa a
+`S×S` sin conservar el aspect ratio, sin padding y sin crop. Si el mapa original
+no es cuadrado, la escala horizontal y la vertical son distintas; un círculo
+queda como elipse.
+
+```text
+mapa nativo H×W (ej. 3000×4400)
+        │
+        │  squash: se estira a S×S
+        │  (sin padding, sin crop)
+        ▼
+mapa S×S (384×384)  ──►  clasificador
+```
+
+No confundir con:
+
+- **letterbox/pad**: conserva el aspect ratio y rellena con ceros;
+- **crop**: recorta para conservar el aspect ratio;
+- **`--max-side` / `resize1280`**: se aplican **antes** de TruFor, conservan el
+  aspecto y solo bajan el lado mayor por memoria (`src/preprocess.py`).
+
+El remuestreo real depende del dato:
+
+| Dato | Remuestreo | Modo default |
+|---|---|---|
+| Mapa de manipulación | `adaptive_avg_pool2d` / `adaptive_max_pool2d` / mezcla | `blend` = `0.5·area + 0.5·max` |
+| Mapa de confianza | `adaptive_avg_pool2d` | `area` |
+| RGB | `F.interpolate` bilinear + antialias | — |
+
+Todo termina en `S×S` y se guarda en `uint8`; `orig_hw` queda como metadata. El
+clasificador no vuelve a redimensionar: `dataset.py` lee el packed `(N,5,S,S)`
+tal cual.
+
+Por qué se eligió:
+
+- el presupuesto de píxeles es `S×S`: padding desperdicia píxeles en los bordes y
+  crop pierde contenido; squash usa todos;
+- para clasificación (“¿está manipulada?”), la geometría exacta importa menos que
+  cubrir toda la imagen;
+- RGB y mapas se estiran igual, así que los 5 canales quedan alineados.
+
+Trade-offs: distorsiona el aspect ratio y, con `area`, las regiones chicas se
+diluyen. `max` conserva los picos pero engorda las áreas; `blend` compensa. Si la
+tarea necesitara localización precisa o features sensibles al aspect ratio,
+convendría letterbox o tiling.
+
 ## Comandos
 
 ```bash

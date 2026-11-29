@@ -320,6 +320,7 @@ es AUC de validación.
 | Score de TruFor | Probabilidad global de manipulación que devuelve TruFor. | `score`; baseline del clasificador. |
 | Mapa de manipulación | Mapa por píxel con la probabilidad de edición. | `map` en el `.npz`. |
 | Mapa de confianza | Mapa por píxel con la confianza de TruFor. | `conf` en el `.npz`. |
+| Squash | Resize a `S×S` sin conservar el aspect ratio; no es padding ni crop. | `maps.normalize_maps()`, `--map-size`. |
 | [Prior](#prior) | Score de TruFor usado como información previa. | Token/vector y término residual. |
 | [Residual](#residual) | Término `alpha · logit(score)` que se suma al logit propio. | `--no-residual` lo apaga. |
 | Alpha | Peso aprendido del prior residual. | `alpha` en `model.py`. |
@@ -438,6 +439,7 @@ es AUC de validación.
 | Validación vs test | Validación ajusta decisiones; test se usa una vez para reportar. |
 | Split vs group | Split es la asignación; group es la escena que no se debe partir. |
 | Cache vs packed | Cache son `.npz` por imagen; packed es un `.npy` memmap por dataset. |
+| Squash vs `--max-side` | Squash estira los mapas a `S×S` después de TruFor; `--max-side` reduce la imagen antes de TruFor conservando el aspecto. |
 | Manifest vs dataset | Manifest es el índice CSV; dataset son las imágenes. |
 | Score de TruFor vs probabilidad del clasificador | Son dos modelos distintos; el segundo corrige al primero. |
 | AUC vs AP | AUC usa TPR/FPR; AP resume precisión/recall. |
