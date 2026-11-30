@@ -39,7 +39,7 @@ flowchart TB
     subgraph S3["Evidencia de TruFor"]
         direction TB
         E1["score + mapa + confianza"]
-        P3 --> E1
+        P2 --> E1
     end
 
     subgraph S4["Clasificador"]
@@ -60,7 +60,6 @@ flowchart TB
         O2 --> O3
     end
 
-    C2 -.-> P3
     C2 -.-> M2
     P2 -->|"RGB"| M1
     E1 -->|"mapa + conf"| M1
