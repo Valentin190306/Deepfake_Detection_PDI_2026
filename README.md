@@ -18,8 +18,8 @@ de objetos por inpainting). El sistema combina dos modelos:
    el ViT desde cero de la primera versión queda como control.
 
 El entrenamiento se hace sobre **IMD2020** (Kaggle: `saikotahmed/imd2020`) más
-**COCOInpaint** como segundo conjunto, y está pensado para correr en una **GPU T4
-de Google Colab**.
+**COCOInpaint** (dataset `phiyodr/InpaintCOCO`) como segundo conjunto, y está
+pensado para correr en una **GPU T4 de Google Colab**.
 
 ```text
 imagen (tamaño variable)
@@ -122,10 +122,10 @@ Esperado: ~`0.20` para las *pristine* y ~`0.99` para las *tampered*.
 
 ## 3. Pipeline
 
-El flujo tiene siete etapas. Cada una tiene su página con entradas, salidas,
-comandos, verificación y errores comunes.
+El flujo tiene cinco etapas conceptuales y siete pasos. Cada etapa tiene su
+página con entradas, salidas, comandos, verificación y errores comunes.
 
-| # | Etapa | Página | Script |
+| # | Paso | Página | Script |
 |---|---|---|---|
 | 1 | Preparar datasets | [datos](docs/pipeline/data.md) | `prepare_imd2020.py`, `prepare_coco_inpaint.py` |
 | 2 | Extraer mapas de TruFor | [TruFor y cache](docs/pipeline/trufor.md) | `extract_maps.py` |
@@ -147,11 +147,11 @@ python src/prepare_coco_inpaint.py --out data/coco_inpaint
 python src/extract_maps.py --manifest data/manifest.csv \
     --cache cache --variants raw --map-size 384 --max-side 1280
 python src/extract_maps.py --manifest data/coco_inpaint/manifest.csv \
-    --cache cache/coco --variants raw --map-size 384
+    --cache cache/coco --variants raw --map-size 384 --max-side 1280
 
 # 3. Paquetes (uno por dataset)
 python src/pack_cache.py --cache cache/raw__s384__ms1280 --out packed/imd__s384
-python src/pack_cache.py --cache cache/coco/raw__s384 --out packed/coco__s384
+python src/pack_cache.py --cache cache/coco/raw__s384__ms1280 --out packed/coco__s384
 
 # 4. Manifest mezclado
 python src/merge_manifests.py --out data/manifest_all.csv \
@@ -173,7 +173,8 @@ python src/predict.py mis_fotos/ --ckpt runs/swin_partial/best.pt \
 ```
 
 `--max-side 1280` es un límite de memoria para la T4; si tu GPU tiene menos
-memoria, bajalo. COCOInpaint ya viene a 512×512, así que no lo necesita.
+memoria, bajalo. Se pasa también en COCOInpaint para que la clave del cache
+coincida con la del notebook; como ya viene a 512×512, el límite no cambia nada.
 
 ### 3.2 Qué hay en cada página
 
@@ -220,9 +221,10 @@ Los directorios `data/`, `cache/`, `packed/`, `runs/` y `third_party/` están en
    mejor, `prepare_imd2020.py` lo acepta igual: el agrupamiento por contenido no
    depende de los nombres.
 4. **Desbalance 5:1** en el manifest completo de IMD2020. Con `--pairs balanced`
-   queda 1:1 (776/776), a costa de usar 264 escenas y 1042 imágenes únicas. Con
-   la mezcla natural de los dos datasets el conjunto queda ~60% COCO / 40% IMD y
-   ~1:1 por escena. En todos los casos reportar balanced accuracy, F1, AUC y AP.
+   queda 1:1 (776 auténticas y 776 manipuladas; 1552 filas, 1042 imágenes
+   únicas), a costa de usar 264 escenas. Con la mezcla natural de los dos
+   datasets el conjunto queda ~60% COCO / 40% IMD y ~1:1 por escena. En todos los
+   casos reportar balanced accuracy, F1, AUC y AP.
 5. **COCOInpaint mide "pasó por un generador", no sólo "esta zona se rellenó".**
    Las manipuladas las produjo un modelo de inpainting, mientras que las
    auténticas son fotos de COCO sin pasar por él. Un clasificador puede aprender
@@ -231,10 +233,11 @@ Los directorios `data/`, `cache/`, `packed/`, `runs/` y `third_party/` están en
    `--channels maps --no-score --no-residual`: ahí el modelo sólo ve los mapas de
    TruFor, no la imagen que delata al generador.
 6. **`--ft linear` no es un linear probe puro.** El stem queda entrenable en todos
-   los modos (si se congela, los mapas no entran al modelo). Entrena ~11k params
-   en Swin-T (stem 7.7k + norma 1.5k + cabeza), así que mide "features congelados
-   + una puerta de entrada nueva". Para un linear probe de verdad habría que
-   descartar los mapas y usar `--channels` RGB puro, que no está implementado.
+   los modos (si se congela, los mapas no entran al modelo). Entrena ~12.4k params
+   en Swin-T (stem 7.776 + norma 1.536 + cabeza y proyección 3.074), así que mide
+   "features congelados + una puerta de entrada nueva". Para un linear probe de
+   verdad habría que descartar los mapas y usar `--channels` RGB puro, que no está
+   implementado.
 7. **ViT desde cero con ~1000–2400 imágenes** fue el punto más débil del primer
    diseño. El prior + logit residual buscaban no arrancar peor que TruFor,
    pero también ofrecían una salida trivial: copiar el score. En el primer run el
@@ -243,10 +246,11 @@ Los directorios `data/`, `cache/`, `packed/`, `runs/` y `third_party/` están en
    `--no-score --no-residual` dice si los mapas alcanzan por sí solos. Por eso el
    default ahora es un backbone preentrenado y `--backbone scratch` quedó como
    control.
-8. **El backbone preentrenado impone su resolución.** Swin-T es `224` y ViT-S es
-   `384`; pasarle `img_size` distinto reescala la interpolación posicional, lo que
-   funciona pero degrada los features. Por eso `--size` tiene que coincidir con el
-   cache empaquetado y con el tamaño con el que se creó el backbone.
+8. **El backbone se crea a `--size`, no a la resolución de ImageNet.** Swin-T se
+   preentrena a `224` y ViT-S a `384`; al crearlo a `384` se interpola la
+   embedding posicional. Es una decisión consciente del proyecto (los mapas se
+   normalizan a `384`), no un error, pero `--size` tiene que coincidir con el
+   cache empaquetado y no se cambia sin regenerar el cache.
 9. **TruFor es de uso no comercial.** Hay que citar a los autores si se publican
    resultados (Guillaro et al., *TruFor: Leveraging all-round clues for trustworthy
    image forgery detection and localization*, CVPR 2023).

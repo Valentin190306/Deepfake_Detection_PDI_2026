@@ -122,9 +122,9 @@ convendría letterbox o tiling.
 python src/extract_maps.py --manifest data/manifest.csv \
     --cache cache --variants raw --map-size 384 --max-side 1280
 
-# COCOInpaint (ya viene a 512×512)
+# COCOInpaint (512×512; el límite no lo cambia, pero mantiene la misma clave)
 python src/extract_maps.py --manifest data/coco_inpaint/manifest.csv \
-    --cache cache/coco --variants raw --map-size 384
+    --cache cache/coco --variants raw --map-size 384 --max-side 1280
 ```
 
 Flags útiles:
@@ -145,7 +145,7 @@ junta un cache en un único memmap:
 
 ```bash
 python src/pack_cache.py --cache cache/raw__s384__ms1280 --out packed/imd__s384
-python src/pack_cache.py --cache cache/coco/raw__s384 --out packed/coco__s384
+python src/pack_cache.py --cache cache/coco/raw__s384__ms1280 --out packed/coco__s384
 ```
 
 Produce:
@@ -172,7 +172,7 @@ cache/
     imd_0002.npz
     ...
   coco/
-    raw__s384/
+    raw__s384__ms1280/
       _meta.json
       coco_0001.npz
       ...

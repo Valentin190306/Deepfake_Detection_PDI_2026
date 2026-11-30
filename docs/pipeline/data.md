@@ -2,7 +2,8 @@
 
 Esta etapa convierte los datasets crudos en un `manifest.csv` que el resto del
 pipeline entiende. Hay dos datasets: **IMD2020** (manipulación clásica) y
-**COCOInpaint** (objetos borrados por inpainting). Después se pueden mezclar.
+**COCOInpaint** (el dataset `phiyodr/InpaintCOCO`, objetos borrados por
+inpainting). Después se pueden mezclar.
 
 ## Qué produce
 
@@ -131,8 +132,9 @@ El script:
 - convierte `file` y `mask` a rutas absolutas;
 - valida que existan el `.npy` y el `.json` de cada `packed` antes de escribir.
 
-Con la mezcla natural quedan ~3100 escenas y ~4072 filas, 60% COCO / 40% IMD.
-El split estratifica por `(dataset, etiqueta)`.
+Con la mezcla natural quedan ~1524 escenas (264 de IMD2020 y 1260 de
+COCOInpaint) y ~4072 filas, 60% COCO / 40% IMD. El split estratifica por
+`(dataset, etiqueta)`.
 
 ## Cómo verificar
 

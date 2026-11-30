@@ -50,12 +50,15 @@ También se agregó:
 
 ## Resultado
 
-El README muestra un ejemplo de evaluación por dataset:
+El README anterior (`f5cdbcd`) muestra un ejemplo de evaluación por dataset:
 
 ```text
 coco  n=812 pos=406 | bal_acc 0.87 | AUC 0.91 | AP 0.90
 imd   n=271 pos=136 | bal_acc 0.95 | AUC 0.97 | AP 0.96
 ```
+
+No hay artefactos en el repo que respalden esas cifras: están reportadas, no son
+reproducibles.
 
 ## Lectura
 

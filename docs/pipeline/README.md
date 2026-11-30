@@ -12,6 +12,7 @@ Para decisiones, evidencia y experimentos, ver
 | Quiero... | Ir a |
 |---|---|
 | Entender el flujo completo | esta página |
+| Ver un diagrama de conjunto | [diagram.md](diagram.md) |
 | Preparar los datasets | [data.md](data.md) |
 | Extraer mapas de TruFor | [trufor.md](trufor.md) |
 | Entrenar el clasificador | [training.md](training.md) |
@@ -48,9 +49,9 @@ runs/<run>/best.pt + log.csv + config.json
 runs/<run>/eval/metrics.json + predictions.csv + figuras
 ```
 
-## Etapas
+## Pasos
 
-| # | Etapa | Página | Script | Entrada | Salida |
+| # | Paso | Página | Script | Entrada | Salida |
 |---|---|---|---|---|---|
 | 1 | Preparar datasets | [data.md](data.md) | `prepare_imd2020.py`, `prepare_coco_inpaint.py` | Kaggle / HuggingFace | `data/*/manifest.csv` |
 | 2 | Extraer mapas | [trufor.md](trufor.md) | `extract_maps.py` | manifest | `cache/.../*.npz` |
@@ -60,7 +61,11 @@ runs/<run>/eval/metrics.json + predictions.csv + figuras
 | 6 | Evaluar | [evaluation.md](evaluation.md) | `eval.py` | checkpoint + manifest | `runs/<run>/eval/` |
 | 7 | Predecir | [inferencia](inference.md) | `predict.py` (pipeline completo), `detect.py` (TruFor solo) o `app.py` (demo) | imagen(es) | probabilidad + veredicto / figuras |
 
-En la etapa 2, los mapas de TruFor se normalizan a `S×S` con **squash** (se
+Las páginas de `docs/` agrupan estos pasos en cinco etapas: **datos** cubre los
+pasos 1 y 4, **TruFor y cache** los pasos 2 y 3, y entrenamiento, evaluación e
+inferencia son los pasos 5, 6 y 7.
+
+En el paso 2, los mapas de TruFor se normalizan a `S×S` con **squash** (se
 estiran, sin padding ni crop) antes de guardarse en el cache. El detalle está en
 [trufor.md](trufor.md), sección “Normalización de los mapas”.
 
@@ -79,11 +84,11 @@ python src/prepare_coco_inpaint.py --out data/coco_inpaint
 python src/extract_maps.py --manifest data/manifest.csv \
     --cache cache --variants raw --map-size 384 --max-side 1280
 python src/extract_maps.py --manifest data/coco_inpaint/manifest.csv \
-    --cache cache/coco --variants raw --map-size 384
+    --cache cache/coco --variants raw --map-size 384 --max-side 1280
 
 # 3. Empaquetado
 python src/pack_cache.py --cache cache/raw__s384__ms1280 --out packed/imd__s384
-python src/pack_cache.py --cache cache/coco/raw__s384 --out packed/coco__s384
+python src/pack_cache.py --cache cache/coco/raw__s384__ms1280 --out packed/coco__s384
 
 # 4. Manifest mezclado
 python src/merge_manifests.py --out data/manifest_all.csv \
@@ -101,7 +106,8 @@ python src/eval.py --manifest data/manifest_all.csv \
 ```
 
 `--max-side 1280` es un límite de memoria para la T4; si tu GPU tiene menos
-memoria, bajalo. COCOInpaint ya viene a 512×512, así que no lo necesita.
+memoria, bajalo. Se pasa también en COCOInpaint para que la clave del cache
+coincida con la del notebook; como ya viene a 512×512, el límite no cambia nada.
 
 ## Mapa de artefactos
 
@@ -114,7 +120,7 @@ cache/
   raw__s384__ms1280/
     _meta.json
     <stem>.npz
-  coco/raw__s384/
+  coco/raw__s384__ms1280/
     _meta.json
     <stem>.npz
 packed/

@@ -53,8 +53,8 @@ activaciones dispersas que parecen ruido y no una región editada.
   redimensionar.
 - **El umbral 0.5 es el default de TruFor**, no una calibración del proyecto.
   Sobre imágenes de otra naturaleza el punto de operación puede correrse.
-- Es el mismo `analyze()` que usa `extract_maps.py`, así que el score y los mapas
-  son consistentes con los del entrenamiento.
+- Es el mismo `analyze()` que usan `extract_maps.py` y `predict.py`, así que el
+  score y los mapas son consistentes con los del entrenamiento.
 
 ## Pipeline completo (`src/predict.py`)
 

@@ -50,6 +50,8 @@ Otros números medidos:
 - p99.9 en IMD2020: 0.79.
 - Solo 0.06% de los pares supera 0.90.
 - Costo: ~35 s y ~80 MB de RAM.
+- En el mismo relevamiento del repack se contaron 45 pares de archivos duplicados
+  literalmente y hasta 17 versiones de una misma foto bajo ids distintos.
 
 ## Lectura
 

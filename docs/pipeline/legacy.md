@@ -11,7 +11,7 @@ confundir ramas viejas con el flujo de `main`.
 | ViT desde cero + prior | `main` (control) | Reemplazado, sigue como `--backbone scratch` | E2 y E3 |
 | Runner local con InpaintCOCO | `local` | Histórico, no fusionado | E5 y los umbrales de E1 |
 
-Ninguno de los dos primeros es el pipeline recomendado. El actual es
+Ninguno de los tres es el pipeline recomendado. El actual es
 [data](data.md) → [trufor](trufor.md) → [training](training.md) →
 [evaluation](evaluation.md).
 

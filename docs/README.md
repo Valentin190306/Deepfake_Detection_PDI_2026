@@ -8,6 +8,7 @@ README queda como puerta de entrada; acá está el detalle.
 Guía del flujo actual, etapa por etapa:
 
 - [Pipeline: mapa general](pipeline/README.md)
+- [Diagrama del pipeline](pipeline/diagram.md)
 - [1. Datos y manifests](pipeline/data.md)
 - [2. TruFor, mapas y cache](pipeline/trufor.md)
 - [3. Entrenamiento](pipeline/training.md)

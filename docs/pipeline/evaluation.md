@@ -125,9 +125,9 @@ La lectura que importa:
 - **IMD2020** es el set de entrenamiento de TruFor: su número está inflado.
 - **COCOInpaint** es out-of-domain y es el que dice si el clasificador generaliza.
 
-Las cifras de arriba son el ejemplo que figura en el README. **No hay
-`metrics.json` ni `predictions.csv` en el repo que las respalde**; están
-reportadas, no son reproducibles. Ver
+Las cifras de arriba son un ejemplo que figuraba en el README anterior
+(`f5cdbcd`). **No hay `metrics.json` ni `predictions.csv` en el repo que las
+respalde**; están reportadas, no son reproducibles. Ver
 [E4](../experiments/E4-swin-coco.md).
 
 ## Test cross-dataset

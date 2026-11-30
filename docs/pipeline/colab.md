@@ -142,7 +142,7 @@ Checklist:
 ```text
 [ ] GPU T4 activa
 [ ] Drive montado y BASE existe
-[ ] TruFor verificado (~0.19 / ~0.99)
+[ ] TruFor verificado (~0.20 / ~0.99)
 [ ] manifest con grupos y etiquetas
 [ ] cache completo para los dos datasets
 [ ] packed regenerado en esta sesión

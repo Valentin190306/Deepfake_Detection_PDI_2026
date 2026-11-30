@@ -233,7 +233,7 @@ es AUC de validación.
 | Data augmentation | Transformaciones artificiales de las muestras. | Flips y rot90; nada fotométrico después de TruFor. |
 | Época (epoch) | Una pasada completa por el conjunto de entrenamiento. | `--epochs 150`. |
 | Batch | Grupo de muestras procesado junto. | `--bs 16`. |
-| Step / iteración | Un batch procesado y un update de pesos. | `--limit-steps` corta el train de cada época. |
+| Step / iteración | Un batch: forward + backward. El update de pesos ocurre cada `--grad-accum` steps. | `--limit-steps` corta el train de cada época. |
 | Learning rate (lr) | Tamaño del paso del optimizador. | `--lr`, `--lr-backbone`. |
 | Warmup | Subida inicial del learning rate. | `--warmup 10`. |
 | Scheduler | Regla que ajusta el learning rate durante el entrenamiento. | Coseno con `--min-lr`. |
