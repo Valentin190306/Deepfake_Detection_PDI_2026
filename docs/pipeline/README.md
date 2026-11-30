@@ -58,7 +58,7 @@ runs/<run>/eval/metrics.json + predictions.csv + figuras
 | 4 | Mezclar datasets | [data.md](data.md) | `merge_manifests.py` | manifests + packed | `data/manifest_all.csv` |
 | 5 | Entrenar | [training.md](training.md) | `train.py` | manifest + packed | `runs/<run>/` |
 | 6 | Evaluar | [evaluation.md](evaluation.md) | `eval.py` | checkpoint + manifest | `runs/<run>/eval/` |
-| 7 | Predecir | [inferencia](inference.md) | notebook (pipeline completo) o `detect.py` (TruFor solo) | imagen(es) | scores / figuras |
+| 7 | Predecir | [inferencia](inference.md) | `predict.py` (pipeline completo), `detect.py` (TruFor solo) o `app.py` (demo) | imagen(es) | probabilidad + veredicto / figuras |
 
 En la etapa 2, los mapas de TruFor se normalizan a `S×S` con **squash** (se
 estiran, sin padding ni crop) antes de guardarse en el cache. El detalle está en

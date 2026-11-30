@@ -95,7 +95,8 @@ uv pip install -r requirements.txt
   repo_type_and_id_from_hf_id`), que es lo que trae Colab hoy.
 
 `datasets` es para bajar COCOInpaint (ver
-[datos](docs/pipeline/data.md#cocoinpaint)); `kagglehub`, para IMD2020.
+[datos](docs/pipeline/data.md#cocoinpaint)); `kagglehub`, para IMD2020; `gradio`,
+para la demo web (`src/app.py`).
 
 ### 2.3 Bajar TruFor
 
@@ -115,7 +116,7 @@ Es idempotente.
 python src/detect.py third_party/trufor/images/
 ```
 
-Esperado: ~`0.19` para las *pristine* y ~`0.99` para las *tampered*.
+Esperado: ~`0.20` para las *pristine* y ~`0.99` para las *tampered*.
 
 ---
 
@@ -132,7 +133,7 @@ comandos, verificación y errores comunes.
 | 4 | Mezclar datasets | [datos](docs/pipeline/data.md) | `merge_manifests.py` |
 | 5 | Entrenar | [entrenamiento](docs/pipeline/training.md) | `train.py` |
 | 6 | Evaluar | [evaluación](docs/pipeline/evaluation.md) | `eval.py` |
-| 7 | Predecir | [inferencia](docs/pipeline/inference.md) | `detect.py` o notebook |
+| 7 | Predecir | [inferencia](docs/pipeline/inference.md) | `predict.py` (pipeline completo), `detect.py` (TruFor solo) o `app.py` (demo) |
 
 ### 3.1 Camino rápido
 
@@ -165,6 +166,10 @@ python src/train.py --manifest data/manifest_all.csv --backbone swin_t \
 python src/eval.py --manifest data/manifest_all.csv \
     --ckpt runs/swin_partial/best.pt --out runs/swin_partial/eval \
     --split val --by-dataset --bootstrap 500
+
+# 7. Predicción sobre imágenes propias
+python src/predict.py mis_fotos/ --ckpt runs/swin_partial/best.pt \
+    --cache-meta cache/raw__s384__ms1280/_meta.json --viz
 ```
 
 `--max-side 1280` es un límite de memoria para la T4; si tu GPU tiene menos
@@ -178,7 +183,7 @@ memoria, bajalo. COCOInpaint ya viene a 512×512, así que no lo necesita.
 | [TruFor y cache](docs/pipeline/trufor.md) | variantes, TruFor, normalización, `.npz`, `.npy` |
 | [entrenamiento](docs/pipeline/training.md) | split, canales, backbones, `--ft`, loss, optimización |
 | [evaluación](docs/pipeline/evaluation.md) | umbral, métricas, bootstrap, por dataset, cross-dataset |
-| [inferencia](docs/pipeline/inference.md) | `detect.py` (TruFor) y pipeline completo en el notebook |
+| [inferencia](docs/pipeline/inference.md) | `predict.py` (pipeline completo), `detect.py` (TruFor) y `app.py` (demo web) |
 | [Colab](docs/pipeline/colab.md) | orden de celdas, variables, reanudación, tiempos |
 | [históricos](docs/pipeline/legacy.md) | TruFor-only, ViT desde cero, runner local |
 | [glosario](docs/glossary.md) | loss, logit, prior, residual, AUC, balanced accuracy y el vocabulario del proyecto |
@@ -252,7 +257,7 @@ Los directorios `data/`, `cache/`, `packed/`, `runs/` y `third_party/` están en
 
 ```text
 src/
-  detect.py              carga de TruFor y analyze() (único lugar que lo invoca)
+  detect.py              carga de TruFor y analyze(); lo reutilizan extract_maps y predict
   preprocess.py          variantes de preprocesamiento ANTES de TruFor
   maps.py                normalización de tamaño de los mapas DESPUÉS de TruFor
   prepare_imd2020.py     Kaggle -> images/masks + manifest con grupos
@@ -265,6 +270,8 @@ src/
   model.py               clasificador (backbone preentrenado o ViT desde cero)
   train.py               entrenamiento + métricas + checkpoints
   eval.py                evaluación, curvas, métricas por dataset y galería
+  predict.py             pipeline completo sobre imágenes propias (CLI)
+  app.py                 demo web del mismo pipeline (Gradio)
 scripts/
   get_trufor.sh          código + pesos de TruFor
   make_pruebas.py        imágenes de prueba con ground-truth conocido

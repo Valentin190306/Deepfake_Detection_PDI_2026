@@ -1,16 +1,18 @@
 # Etapa 5 — Inferencia
 
-Hay **dos formas de inferencia** y conviene no confundirlas:
+Hay **tres formas de inferencia** y conviene no confundirlas:
 
 | Forma | Qué corre | Dónde vive |
 |---|---|---|
 | TruFor solo | score + mapa + confianza | `src/detect.py` |
-| Pipeline completo | TruFor → mapas → clasificador | `notebooks/train_colab.ipynb`, sección 10 |
+| Pipeline completo (CLI) | TruFor → mapas → clasificador | `src/predict.py` |
+| Demo web | lo mismo, en el navegador | `src/app.py` |
 
 `src/detect.py` **no usa el clasificador entrenado**. Es el detector TruFor de la
 primera etapa: sirve para verificar el entorno, generar mapas y tener un baseline.
-La decisión del sistema actual la da el clasificador, y esa inferencia todavía no
-tiene un script de línea de comandos: está en el notebook.
+La decisión del sistema la da `src/predict.py` (o `src/app.py`), que corren el
+pipeline completo sobre imágenes propias. El notebook conserva la misma lógica
+para Colab.
 
 ## TruFor solo (`src/detect.py`)
 
@@ -54,11 +56,66 @@ activaciones dispersas que parecen ruido y no una región editada.
 - Es el mismo `analyze()` que usa `extract_maps.py`, así que el score y los mapas
   son consistentes con los del entrenamiento.
 
-## Pipeline completo (notebook)
+## Pipeline completo (`src/predict.py`)
 
-La última celda de la sección 10 de `notebooks/train_colab.ipynb` hace exactamente
-lo mismo que `extract_maps.py`, pero para imágenes sueltas y mostrando el
-resultado:
+Es la versión de línea de comandos de la última celda del notebook. Corre
+`imagen → variante → TruFor → normalización a S → clasificador` y muestra el
+score de TruFor (referencia), la probabilidad del modelo (la decisión, con el
+`thr` del checkpoint) y el veredicto.
+
+```bash
+python src/predict.py <imagen|carpeta|glob> \
+    --ckpt runs/swin_partial/best.pt \
+    --cache-meta cache/raw__s384__ms1280/_meta.json \
+    --viz --csv runs/prediccion/resultados.csv
+```
+
+| Flag | Qué hace |
+|---|---|
+| `input` | archivo, carpeta recursiva o glob |
+| `--ckpt` | checkpoint (`runs/<run>/best.pt`); default `runs/swin_full/best.pt` |
+| `--cache-meta` | `_meta.json` del cache con el que se entrenó el checkpoint |
+| `--threshold` | umbral del clasificador; por defecto, el `thr` del checkpoint |
+| `--trufor-threshold` | umbral del veredicto aparte de TruFor; por defecto, el del checkpoint o `0.5` |
+| `--viz` | guarda un PNG por imagen con los mapas |
+| `--out` | carpeta de las figuras (default `runs/prediccion`) |
+| `--csv` | guarda los resultados en un `.csv` |
+| `--device` | `auto`, `cuda` o `cpu` |
+
+**`--cache-meta` es obligatorio en la práctica.** El default del script
+(`cache/imd/raw__s384__ms1000/_meta.json`) es solo un ejemplo: hay que apuntarlo
+al `_meta.json` del cache real. De ahí se leen variante, `S`, `max_side`,
+`heat_mode` y `conf_mode`, para que la entrada sea idéntica a la del
+entrenamiento.
+
+Salida por imagen (tabla en la terminal y, si se pide, `.csv`):
+
+| Columna | Qué es |
+|---|---|
+| `modelo` | probabilidad del clasificador; **es la decisión** |
+| `veredicto` | `MANIPULADA` si `modelo >= thr` |
+| `TruFor` | score del baseline, como referencia |
+| `veredicto` (TruFor) | veredicto con el umbral de TruFor |
+| `coinciden` | si los dos veredictos coinciden |
+
+## Demo web (`src/app.py`)
+
+Envuelve el mismo pipeline en una interfaz de Gradio:
+
+```bash
+python src/app.py --ckpt runs/swin_partial/best.pt \
+    --cache-meta cache/raw__s384__ms1280/_meta.json
+```
+
+Abre `http://localhost:7860`. Flags útiles: `--share` (link público temporal),
+`--auth` (usuario `demo` y contraseña generada), `--password`, `--port`,
+`--host` y `--examples` (carpeta con subcarpetas `autenticas/` y `manipuladas/`).
+Requiere `gradio>=6`, que ya está en `requirements.txt`.
+
+## Pipeline completo en el notebook
+
+La última celda de la sección 10 de `notebooks/train_colab.ipynb` hace lo mismo
+que `predict.py`, pero dentro de Colab y mostrando el resultado:
 
 ```text
 imagen
@@ -101,7 +158,17 @@ recomprimidas, capturas de pantalla o con filtros.
 
 ## Inferencia sobre muchas imágenes
 
-Para un lote grande conviene el flujo de evaluación, no el notebook:
+Para muchas imágenes **sin etiquetas**, `predict.py` acepta una carpeta o un glob
+y escribe el CSV:
+
+```bash
+python src/predict.py mis_fotos/ --ckpt runs/swin_partial/best.pt \
+    --cache-meta cache/raw__s384__ms1280/_meta.json \
+    --csv runs/prediccion/resultados.csv
+```
+
+Para un lote **etiquetado** conviene el flujo de evaluación, que calcula
+métricas y galería:
 
 1. Armar un `manifest.csv` con `file`, `mask`, `label`, `group`, `source`,
    `width`, `height`.
@@ -110,15 +177,19 @@ Para un lote grande conviene el flujo de evaluación, no el notebook:
 4. Evaluar con `eval.py --split all --packed <paquete>`.
 
 Eso da `metrics.json`, `predictions.csv` y la galería, y es reproducible. El
-notebook sirve para una demo o para pocas imágenes propias.
+notebook y la demo sirven para pocas imágenes propias.
 
 ## Qué produce
 
 ```text
-runs/deteccion/
+runs/deteccion/          # detect.py
   foto1_trufor.png       original | mapa | overlay | confianza
   foto2_trufor.png
   scores.json            solo si se pasó --json
+
+runs/prediccion/         # predict.py con --viz / --csv
+  foto1.png              mapas + veredicto del clasificador
+  resultados.csv
 ```
 
 ## Cómo verificar
@@ -133,9 +204,13 @@ import json
 for r in json.load(open("runs/deteccion/scores.json")):
     print(f"{r['score']:.4f}  {r['verdict']:<10}  {r['file']}")
 PY
+
+# pipeline completo sobre una carpeta propia
+python src/predict.py mis_fotos/ --ckpt runs/swin_partial/best.pt \
+    --cache-meta cache/raw__s384__ms1280/_meta.json
 ```
 
-Esperado en el smoke test: ~`0.19` para las *pristine* y ~`0.99` para las
+Esperado en el smoke test: ~`0.20` para las *pristine* y ~`0.99` para las
 *tampered*. En GPU los decimales varían un poco.
 
 Checklist:
@@ -150,9 +225,13 @@ Checklist:
 
 ## Errores comunes
 
-- **Usar `detect.py` como si fuera el sistema completo**: solo corre TruFor.
+- **Usar `detect.py` como si fuera el sistema completo**: solo corre TruFor; para
+  la decisión del clasificador hay que usar `predict.py` o `app.py`.
 - **Umbral 0.5 en el clasificador**: el punto de operación es el `thr` guardado
   en `best.pt`.
+- **Olvidar `--cache-meta`**: el default de `predict.py` es solo un ejemplo. Si
+  apunta a otro cache, la variante, el tamaño o los modos de mapa no coinciden
+  con los del entrenamiento.
 - **Cambiar la variante o el `max_side` en inferencia**: la entrada deja de ser
   la del entrenamiento y la probabilidad no es comparable.
 - **Pasar el RGB sin normalizar**: el backbone preentrenado espera media y desvío
@@ -169,7 +248,9 @@ Checklist:
   importa.
 - [E8 — Umbral](../experiments/E8-threshold.md): por qué el clasificador no usa
   0.5.
-- `src/detect.py` y la sección 10 del notebook son la referencia de código.
+- `src/predict.py` es la referencia de código del pipeline completo; `src/app.py`
+  reutiliza su lógica para la demo web. `src/detect.py` y la sección 10 del
+  notebook quedan como referencia de TruFor solo y de Colab.
 
 ## Checklist de la etapa
 

@@ -182,7 +182,7 @@ es AUC de validación.
 | Modelo | Función parametrizada que mapea una entrada a una salida. | TruFor + clasificador. |
 | Clasificador | Modelo que asigna una clase o probabilidad a una muestra. | Clasificador binario sobre los mapas. |
 | Entrenamiento | Proceso de ajustar los parámetros para minimizar la loss. | `src/train.py`. |
-| Inferencia | Usar un modelo ya entrenado para predecir. | `detect.py` y sección 10 del notebook. |
+| Inferencia | Usar un modelo ya entrenado para predecir. | `predict.py` (pipeline completo), `detect.py` (TruFor solo), `app.py` y la sección 10 del notebook. |
 | Predicción | Salida del modelo para una muestra. | Probabilidad `p` y veredicto. |
 | Aprendizaje supervisado | Se entrena con pares entrada–etiqueta. | Cada imagen tiene `label` 0 o 1. |
 | Clasificación binaria | Problema con dos clases posibles. | Auténtica vs manipulada. |
@@ -341,7 +341,7 @@ es AUC de validación.
 | `log.csv` | Una fila por época con loss y métricas. | Se escribe en `train.py`. |
 | `metrics.json` | Métricas de evaluación y umbral. | Se escribe en `eval.py`. |
 | `predictions.csv` | Probabilidad y predicción por archivo. | Se escribe en `eval.py`. |
-| `best.pt` | Mejor checkpoint por AUC de validación. | Lo usa `eval.py` por defecto. |
+| `best.pt` | Mejor checkpoint por AUC de validación. | Lo usan `eval.py` y `predict.py` por defecto. |
 | `last.pt` | Última época; permite reanudar. | `train.py` retoma desde acá. |
 | `splits.json` | Asignación de grupos a train/val. | `runs/splits.json`. |
 | `thr` | Umbral que maximiza balanced accuracy. | Se guarda en `best.pt`. |
