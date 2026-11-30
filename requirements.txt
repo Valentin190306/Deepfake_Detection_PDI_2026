@@ -24,3 +24,6 @@ scikit-learn
 # Datasets: IMD2020 desde Kaggle y COCOInpaint desde HuggingFace
 kagglehub
 datasets
+
+# Demo web (src/app.py). Probado con 6.32.
+gradio>=6
