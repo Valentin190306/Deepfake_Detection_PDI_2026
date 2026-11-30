@@ -286,8 +286,11 @@ def main():
     # baseline: qué AUC tiene el score de TruFor sobre esta misma validación
     val_y = np.array([r["label"] for r in val_ds.rows])
     base = metrics(val_y, val_ds.scores)
+    # Umbral propio de TruFor, elegido igual que el del modelo: se guarda en el
+    # checkpoint para que predict/app den un veredicto de TruFor por separado.
+    thr_trufor, bal_trufor = best_threshold(val_y, np.asarray(val_ds.scores), "bal_acc")
     print(f"baseline TruFor (val): AUC {base['auc']:.3f} | AP {base['ap']:.3f} | "
-          f"F1@0.5 {base['f1']:.3f}")
+          f"F1@0.5 {base['f1']:.3f} | bal* {bal_trufor:.3f}@{thr_trufor:.2f}")
 
     # ---- modelo -----------------------------------------------------------
     if a.backbone == "scratch":
@@ -335,6 +338,9 @@ def main():
     pw_t = torch.tensor(pw, device=device)
     aux = a.aux_weight if model.residual else 0.0
     print(f"pos_weight={pw:.2f} | aux_weight={aux:.2f}")
+    if a.no_score and a.no_residual:
+        print("score de TruFor: NO entra al modelo (la probabilidad es sólo del clasificador; "
+              "TruFor sigue entrando como mapas)")
 
     ema = EMA(model, a.ema) if a.ema > 0 else None
     eval_model = copy.deepcopy(model).to(device) if ema else model
@@ -437,7 +443,9 @@ def main():
             bad = 0
             save_atomic({"model": eval_model.state_dict(), "cfg": cfg, "epoch": ep,
                          "metrics": m, "thr": thr, "thr_f1": thr_f1,
-                         "bal_best": balb, "f1_best": f1b}, out / "best.pt")
+                         "bal_best": balb, "f1_best": f1b,
+                         "thr_trufor": thr_trufor, "bal_trufor": bal_trufor,
+                         "trufor_metrics": base}, out / "best.pt")
         else:
             bad += 1
         save_atomic({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),

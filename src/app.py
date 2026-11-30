@@ -20,7 +20,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from detect import IMG_EXT
-from predict import DEFAULT_CKPT, DEFAULT_META, load_predictor, predict_image, verdict
+from predict import DEFAULT_CKPT, DEFAULT_META, load_predictor, predict_image, verdicts
 
 DISCLAIMER = ("Una probabilidad baja no demuestra que la foto sea auténtica, ni una alta que "
               "esté manipulada: es una señal, no un veredicto.")
@@ -103,6 +103,17 @@ def overlay(rgb: np.ndarray, heat: np.ndarray, alpha: float = 0.45) -> np.ndarra
     return blend.round().astype(np.uint8)
 
 
+def agreement_html(trufor_v: str, agree: bool) -> str:
+    """Veredicto de TruFor por separado y si coincide con el del modelo."""
+    if agree:
+        msg = ('<span style="color:#2e7d32; font-weight:600;">✓ TruFor coincide</span>')
+    else:
+        msg = ('<span style="color:#ef6c00; font-weight:600;">⚠ TruFor no coincide: '
+               'el resultado es dudoso</span>')
+    return (f'<div style="margin-top:0.6em; font-size:1.05rem; {FONT_CSS}">TruFor solo: '
+            f'<b>{trufor_v.upper()}</b> &nbsp;·&nbsp; {msg}</div>')
+
+
 def truth_html(known: str, predicted: str) -> str:
     ok = known == predicted
     mark = ("✓ el modelo acertó", "#2e7d32") if ok else ("✗ el modelo se equivocó", "#c62828")
@@ -113,6 +124,10 @@ def truth_html(known: str, predicted: str) -> str:
 
 def build_app(p, examples: dict[str, list[str]], truth: dict[str, str]):
     import gradio as gr
+
+    model_name = getattr(p.model, "backbone_name", "clasificador")
+    if p.uses_score:
+        model_name += ", usa el score de TruFor"
 
     def pick_from(files: list[str]):
         """Click en una miniatura -> carga ese archivo (el original) como entrada."""
@@ -129,17 +144,18 @@ def build_app(p, examples: dict[str, list[str]], truth: dict[str, str]):
         except Exception as e:
             raise gr.Error(f"No pude procesar la imagen: {e}")
         dt = time.time() - t0
-        v = verdict(r["prob"], p.thr).upper()
+        v, vt, agree = verdicts(p, r)
+        v = v.upper()
         color = "#c62828" if v == "MANIPULADA" else "#2e7d32"
         badge = VERDICT_HTML.format(color=color, text=v)
+        badge += agreement_html(vt, agree)
         known = truth.get(file_hash(path)) if truth else None
         if known:
             badge += truth_html(known, v)
-        summary = (f"| Métrica | Valor |\n|---|---|\n"
-                   f"| Probabilidad del modelo | **{r['prob']:.3f}** |\n"
-                   f"| Umbral | {p.thr:.3f} |\n"
-                   f"| Score de TruFor (referencia) | {r['score']:.3f} |\n"
-                   f"| Tiempo | {dt:.1f} s |")
+        summary = (f"| | Score | Umbral | Veredicto |\n|---|---|---|---|\n"
+                   f"| Modelo ({model_name}) | **{r['prob']:.3f}** | {p.thr:.3f} | {v.lower()} |\n"
+                   f"| TruFor | **{r['score']:.3f}** | {p.thr_trufor:.3f} | {vt.lower()} |\n\n"
+                   f"Tiempo: {dt:.1f} s")
         return (badge, summary, overlay(r["rgb"], r["heat"]),
                 colorize(r["heat"], "RdBu_r"), colorize(r["conf"], "viridis"))
 
@@ -187,6 +203,9 @@ def main():
                     help="_meta.json del cache con el que se entrenó el checkpoint")
     ap.add_argument("--threshold", type=float, default=None,
                     help="por defecto, el elegido en validación y guardado en el checkpoint")
+    ap.add_argument("--trufor-threshold", type=float, default=None,
+                    help="umbral del score de TruFor para su veredicto aparte; por defecto, "
+                         "el guardado en el checkpoint (o 0.5 si no tiene)")
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
     ap.add_argument("--examples", default="ejemplos",
                     help="carpeta de ejemplos: con subcarpetas autenticas/ y manipuladas/ "
@@ -205,7 +224,7 @@ def main():
     if a.auth or a.password:
         auth = ("demo", a.password or generate_password())
 
-    p = load_predictor(a.ckpt, a.cache_meta, a.device, a.threshold)
+    p = load_predictor(a.ckpt, a.cache_meta, a.device, a.threshold, a.trufor_threshold)
     print(p.describe())
 
     examples, truth = load_examples(Path(a.examples))

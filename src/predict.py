@@ -64,15 +64,28 @@ class Predictor:
     thr: float
     ckpt: Path
     epoch: int | None
+    thr_trufor: float         # umbral propio del score de TruFor (veredicto aparte)
+    thr_trufor_src: str       # de dónde salió: "checkpoint", "--trufor-threshold" o "default"
+    uses_score: bool          # si el score de TruFor entra a la probabilidad del modelo
 
     def describe(self) -> str:
+        score = ("el score de TruFor entra al modelo" if self.uses_score
+                 else "probabilidad sólo del clasificador")
         return (f"checkpoint {self.ckpt} (época {self.epoch}) | TruFor {self.trufor_weights.name} | "
                 f"{self.size}px | variante {self.variant} | max_side {self.max_side or '-'} | "
-                f"canales={self.channels} | umbral {self.thr:.3f} | {self.device}")
+                f"canales={self.channels} | umbral {self.thr:.3f} | "
+                f"umbral TruFor {self.thr_trufor:.3f} ({self.thr_trufor_src}) | {score} | "
+                f"{self.device}")
 
 
 def verdict(prob: float, thr: float) -> str:
     return "MANIPULADA" if prob >= thr else "auténtica"
+
+
+def verdicts(p: "Predictor", r: dict) -> tuple[str, str, bool]:
+    """(veredicto del modelo, veredicto de TruFor, coinciden)."""
+    vm, vt = verdict(r["prob"], p.thr), verdict(r["score"], p.thr_trufor)
+    return vm, vt, vm == vt
 
 
 def resolve_device(name: str = "auto") -> torch.device:
@@ -82,10 +95,13 @@ def resolve_device(name: str = "auto") -> torch.device:
 
 
 def load_predictor(ckpt=DEFAULT_CKPT, cache_meta=DEFAULT_META, device="auto",
-                   threshold: float | None = None) -> Predictor:
+                   threshold: float | None = None,
+                   trufor_threshold: float | None = None) -> Predictor:
     """Carga clasificador + TruFor y lee la configuración de entrada del cache.
 
     `threshold=None` usa el umbral elegido en validación (guardado en el ckpt).
+    `trufor_threshold=None` usa el umbral de TruFor guardado en el ckpt; los
+    checkpoints anteriores a ese cambio no lo tienen y se usa 0.5.
     """
     ckpt, cache_meta = Path(ckpt), Path(cache_meta)
     for f in (ckpt, cache_meta):
@@ -105,6 +121,13 @@ def load_predictor(ckpt=DEFAULT_CKPT, cache_meta=DEFAULT_META, device="auto",
     model = build_model(**cfg).to(device).eval()
     model.load_state_dict(ck["model"])
 
+    if trufor_threshold is not None:
+        thr_t, thr_t_src = float(trufor_threshold), "--trufor-threshold"
+    elif "thr_trufor" in ck:
+        thr_t, thr_t_src = float(ck["thr_trufor"]), "checkpoint"
+    else:
+        thr_t, thr_t_src = 0.5, "default"
+
     trufor, weights = load_model(device)
     return Predictor(
         model=model, trufor=trufor, trufor_weights=weights, device=device, size=S,
@@ -113,6 +136,8 @@ def load_predictor(ckpt=DEFAULT_CKPT, cache_meta=DEFAULT_META, device="auto",
         channels="maps+rgb" if cfg["in_chans"] == 5 else "maps",
         thr=threshold if threshold is not None else float(ck.get("thr", 0.5)),
         ckpt=ckpt, epoch=ck.get("epoch"),
+        thr_trufor=thr_t, thr_trufor_src=thr_t_src,
+        uses_score=bool(cfg.get("use_score", True) or cfg.get("residual", True)),
     )
 
 
@@ -144,13 +169,13 @@ def predict_image(p: Predictor, path) -> dict:
     return predict_array(p, np.array(Image.open(path).convert("RGB")))
 
 
-def make_figure(r: dict, thr: float, title: str = ""):
+def make_figure(r: dict, p: Predictor, title: str = ""):
     """Figura de 4 paneles: imagen | mapa de manipulación | confianza | overlay."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    v = verdict(r["prob"], thr)
+    v, vt, agree = verdicts(p, r)
     fig, ax = plt.subplots(1, 4, figsize=(17, 4.5))
     ax[0].imshow(r["rgb"])
     ax[0].set_title(title[:40], fontsize=9)
@@ -163,15 +188,16 @@ def make_figure(r: dict, thr: float, title: str = ""):
     ax[3].set_title(f"overlay | modelo {r['prob']:.3f} ({v})")
     for a in ax:
         a.axis("off")
-    fig.suptitle(f"TruFor {r['score']:.3f}  |  modelo {r['prob']:.3f}  →  {v}", fontsize=12)
+    fig.suptitle(f"modelo {r['prob']:.3f} → {v}  |  TruFor {r['score']:.3f} → {vt}  |  "
+                 f"{'coinciden' if agree else 'NO coinciden'}", fontsize=12)
     fig.tight_layout()
     return fig
 
 
-def save_fig(path: Path, r: dict, thr: float):
+def save_fig(path: Path, r: dict, p: Predictor):
     import matplotlib.pyplot as plt
 
-    fig = make_figure(r, thr, r["name"])
+    fig = make_figure(r, p, r["name"])
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=110, bbox_inches="tight")
     plt.close(fig)
@@ -185,6 +211,9 @@ def main():
                     help="_meta.json del cache con el que se entrenó el checkpoint")
     ap.add_argument("--threshold", type=float, default=None,
                     help="por defecto, el elegido en validación y guardado en el checkpoint")
+    ap.add_argument("--trufor-threshold", type=float, default=None,
+                    help="umbral del score de TruFor para su veredicto aparte; por defecto, "
+                         "el guardado en el checkpoint (o 0.5 si no tiene)")
     ap.add_argument("--out", default="runs/prediccion", help="carpeta para las figuras (--viz)")
     ap.add_argument("--viz", action="store_true", help="guardar un PNG con los mapas por imagen")
     ap.add_argument("--csv", default=None, help="guardar los resultados en este .csv")
@@ -196,8 +225,7 @@ def main():
     if not paths:
         raise SystemExit(f"No encontré imágenes en {a.input}")
 
-    p = load_predictor(a.ckpt, a.cache_meta, a.device, a.threshold)
-    thr = p.thr
+    p = load_predictor(a.ckpt, a.cache_meta, a.device, a.threshold, a.trufor_threshold)
     print(p.describe())
 
     results = []
@@ -213,25 +241,32 @@ def main():
 
     results.sort(key=lambda r: -r["prob"])
     width = max(34, min(60, max(len(r["name"]) for r in results) + 2)) if results else 34
-    print(f"\n{'archivo':<{width}}{'TruFor':>8}{'modelo':>8}   veredicto")
+    print(f"\n{'archivo':<{width}}{'modelo':>8}  {'veredicto':<12}{'TruFor':>8}  "
+          f"{'veredicto':<12}coinciden")
     for r in results:
-        print(f"{r['name'][:width - 2]:<{width}}{r['score']:>8.3f}{r['prob']:>8.3f}   "
-              f"{verdict(r['prob'], thr)}")
+        vm, vt, agree = verdicts(p, r)
+        print(f"{r['name'][:width - 2]:<{width}}{r['prob']:>8.3f}  {vm:<12}{r['score']:>8.3f}  "
+              f"{vt:<12}{'sí' if agree else 'NO'}")
+    n_dis = sum(not verdicts(p, r)[2] for r in results)
+    print(f"\n{n_dis} de {len(results)} imágenes con veredictos distintos")
 
     if a.viz:
         out = Path(a.out)
         for r in results:
-            save_fig(out / Path(r["name"]).with_suffix(".png"), r, thr)
+            save_fig(out / Path(r["name"]).with_suffix(".png"), r, p)
         print(f"\nfiguras en {out}/")
 
     if a.csv:
         Path(a.csv).parent.mkdir(parents=True, exist_ok=True)
+        lab = lambda v: "manipulada" if v == "MANIPULADA" else "autentica"
         with open(a.csv, "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["file", "trufor_score", "prob", "verdict", "threshold"])
+            w.writerow(["file", "prob", "verdict", "threshold",
+                        "trufor_score", "trufor_verdict", "trufor_threshold", "agree"])
             for r in results:
-                w.writerow([r["path"], f"{r['score']:.4f}", f"{r['prob']:.4f}",
-                            "manipulada" if r["prob"] >= thr else "autentica", f"{thr:.4f}"])
+                vm, vt, agree = verdicts(p, r)
+                w.writerow([r["path"], f"{r['prob']:.4f}", lab(vm), f"{p.thr:.4f}",
+                            f"{r['score']:.4f}", lab(vt), f"{p.thr_trufor:.4f}", int(agree)])
         print(f"resultados en {a.csv}")
 
 
