@@ -35,7 +35,6 @@ era que el ViT aportara una corrección sobre ese baseline.
 El ViT **colapsó a calibrar el score de TruFor**:
 
 - `alpha ≈ 1`.
-- Spearman **−0.96** contra el score de TruFor.
 - AUC **idéntico al baseline** de TruFor.
 
 En otras palabras: no aprendió a detectar; aprendió a copiar o atenuar el score

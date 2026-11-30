@@ -11,10 +11,10 @@ data/manifest_all.csv + packed/<dataset>.npy
   │  make_splits()          split por grupo, estratificado por (dataset, etiqueta)
   ▼
 runs/splits.json
-  │  MapDataset             lee el memmap, normaliza RGB, augment geométrico
+  │  
   ▼
 clasificador               backbone preentrenado (default Swin-T) o ViT desde cero
-  │  BCE + loss auxiliar + prior residual de TruFor
+  │  
   ▼
 runs/<run>/
   config.json

@@ -24,7 +24,7 @@ internos de cada bloque están en las secciones siguientes.
 flowchart TB
     subgraph S1["Carga"]
         direction TB
-        C1[("best.pt + _meta.json")]
+        C1[("best.pt")]
         C2["load_predictor()"]
         C1 --> C2
     end
@@ -32,9 +32,8 @@ flowchart TB
     subgraph S2["Preparación"]
         direction TB
         P1["imagen RGB"]
-        P2["variante + max_side"]
-        P3["TruFor congelado"]
-        P1 --> P2 --> P3
+        P2["TruFor congelado"]
+        P1 --> P2
     end
 
     subgraph S3["Evidencia de TruFor"]
@@ -46,7 +45,7 @@ flowchart TB
     subgraph S4["Clasificador"]
         direction TB
         M1["mapas + RGB → S×S<br/>5 canales"]
-        M2["Swin-T (stem 3→5)"]
+        M2["Swin-T"]
         M3["cabeza + prior"]
         M4["probabilidad"]
         M1 --> M2 --> M3 --> M4
@@ -82,7 +81,7 @@ TruFor (congelado)
 mapas + RGB → S×S  (5 canales)
    │
    ▼
-Swin-T (stem 3→5)
+Swin-T
    │  + prior del score (si use_score / residual)
    ▼
 cabeza → probabilidad
