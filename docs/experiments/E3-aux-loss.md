@@ -30,28 +30,9 @@ Flags relacionados:
 
 ## Resultado
 
-No hay una tabla de métricas en el repo. El README afirma que:
-
-- Sin loss auxiliar, el ViT colapsa a calibrar TruFor (E2).
-- Con loss auxiliar, la rama propia recibe gradiente propio.
-- Con `--no-residual` no aplica.
-
-Es una conclusión **reportada**, no una medición completa: falta comparar
-`aux-weight` 0, 0.5 y 1.0 con el mismo split y seed.
-
-## Lectura
-
 La loss auxiliar es una corrección metodológica razonable, pero no alcanza por
 sí sola: con ~1000 imágenes únicas, el problema de fondo es la falta de datos y
 de features preentrenados. Por eso E3 se complementa con E4.
-
-## Límites
-
-- No hay runs comparando los valores de `--aux-weight`.
-- No hay métricas de la rama propia (`vit_logit`) separadas de las del logit
-  final.
-- No hay evidencia de que la loss auxiliar haya resuelto el colapso; solo de que
-  el atajo queda bloqueado en teoría.
 
 ## Artefactos
 

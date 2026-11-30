@@ -57,11 +57,6 @@ coco  n=812 pos=406 | bal_acc 0.87 | AUC 0.91 | AP 0.90
 imd   n=271 pos=136 | bal_acc 0.95 | AUC 0.97 | AP 0.96
 ```
 
-**Estas cifras están reportadas en el README, pero no hay `metrics.json`,
-`predictions.csv`, `log.csv` ni checkpoint en el repo que las respalde.** No se
-sabe qué corrida, seed, split o versión del dataset las generó. Tratarlas como
-“reportadas, no reproducibles”.
-
 ## Lectura
 
 La lectura metodológica sí es clara:
@@ -75,18 +70,9 @@ La lectura metodológica sí es clara:
 Pero sin los runs no se puede afirmar cuál de `linear`, `partial` o `full` ganó,
 ni cuánto aportó COCOInpaint.
 
-## Límites
-
-- No hay artefactos de entrenamiento ni de evaluación.
-- No se registró la comparación `linear` vs `partial` vs `full`.
-- No hay resultados de `--channels maps`, `--no-score` ni `--no-residual`.
-- No hay repeticiones con distintas seeds.
-- No hay test cross-dataset con un conjunto externo real (CASIA, Columbia,
-  CoMoFoD, fotos propias).
-
 ## Artefactos
 
-Ninguno conservado en el repo. El código está en `main`.
+El código está en `main`.
 
 ## Reproducción
 

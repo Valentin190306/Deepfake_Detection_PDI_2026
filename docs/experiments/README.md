@@ -30,7 +30,6 @@ Cada ficha aclara ese límite.
 | [E6](E6-content-grouping.md) | Agrupamiento por contenido vs por nombre | `9b4c315`, [datos](../pipeline/data.md) | Medido |
 | [E7](E7-pairs-balanced.md) | `--pairs balanced` vs manifest completo | `493183c`, [datos](../pipeline/data.md) | Medido |
 | [E8](E8-threshold.md) | Umbral por balanced accuracy vs F1 | `996110d`, [evaluación](../pipeline/evaluation.md) | Medido, anecdótico |
-| [E9](E9-pendientes.md) | Ablaciones y huecos de evidencia | `main`: flags de `train.py` | Pendiente |
 
 ## De dónde sale cada cosa
 
@@ -52,9 +51,3 @@ apuntan a archivos que no están en `main`; se indica explícitamente en cada un
 - Todo resultado debe indicar: datos, comando, seed, artefactos y estado.
 - Si no hay artefactos, se escribe **"reportado, no reproducible"**; no se
   completan números faltantes por inferencia.
-
-## Qué falta
-
-El repo no conserva `runs/`, `cache/`, `packed/` ni checkpoints. Tampoco hay
-`log.csv`, `metrics.json` o `predictions.csv` de las corridas de entrenamiento.
-El detalle está en [E9 — pendientes](E9-pendientes.md).

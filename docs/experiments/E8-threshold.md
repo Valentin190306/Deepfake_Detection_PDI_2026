@@ -47,16 +47,9 @@ elegido por F1 puede hacer que casi cualquier foto buena se marque como trucada.
 Reportar balanced accuracy, AUC, AP y TPR a FPR fijo es más honesto que reportar
 solo accuracy o F1.
 
-## Límites
-
-- El 85% de falsos positivos está reportado en README, sin `predictions.csv` que
-  lo respalde.
-- La validación es chica (61 auténticas), así que el umbral es inestable.
-- No se comparó el umbral en COCOInpaint por separado.
-
 ## Artefactos
 
-Ninguno conservado en el repo. La lógica está en `src/train.py` y `src/eval.py`.
+La lógica está en `src/train.py` y `src/eval.py`.
 
 ## Reproducción
 

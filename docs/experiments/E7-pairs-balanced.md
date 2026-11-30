@@ -63,7 +63,6 @@ es lo que motiva sumar COCOInpaint en vez de confiar solo en este recorte.
 
 ## Límites
 
-- No hay resultados de las 3 seeds en el repo.
 - El recorte descarta la mayor parte de las manipuladas de IMD2020.
 - La validación chica hace que el AUC sea inestable.
 - Al cambiar de modo hay que borrar `runs/splits.json`: los grupos pasan de 1606

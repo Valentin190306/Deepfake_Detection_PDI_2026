@@ -68,8 +68,7 @@ del split actual.
 
 ## Artefactos
 
-No hay CSV ni script de diagnóstico independiente. La lógica está en
-`src/prepare_imd2020.py`; los números están en
+La lógica está en `src/prepare_imd2020.py`; los números están en 
 [`docs/pipeline/data.md`](../pipeline/data.md).
 
 ## Reproducción

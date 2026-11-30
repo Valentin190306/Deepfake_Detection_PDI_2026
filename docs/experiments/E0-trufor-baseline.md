@@ -56,18 +56,6 @@ bajo nivel son frágiles frente a recompresión, redimensionado y filtros.
 El umbral 0.5 es el default de TruFor, no una calibración para este proyecto.
 Sobre imágenes de otra naturaleza el umbral puede correrse.
 
-## Límites
-
-- Son cuatro casos sintéticos, no un benchmark.
-- No se guardaron las imágenes generadas (`pruebas/` está ignorado) ni los JSON
-  de salida.
-- Los scores pueden variar levemente entre CPU y GPU.
-
-## Artefactos
-
-Ninguno conservado en el repo. La tabla de resultados está en
-`testing:README.md`; el generador de casos está en `scripts/make_pruebas.py`.
-
 ## Reproducción
 
 Requiere `bash scripts/get_trufor.sh` y las imágenes de TruFor en

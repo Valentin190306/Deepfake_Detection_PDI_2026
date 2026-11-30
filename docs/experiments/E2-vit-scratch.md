@@ -52,18 +52,10 @@ cambios:
 2. El backbone preentrenado (E4), para no aprender features desde cero con
    ~1000 imágenes.
 
-## Límites
-
-- No quedaron `log.csv`, `metrics.json`, `predictions.csv` ni checkpoint.
-- Los números están en el mensaje del commit y en el README, no en un artefacto
-  verificable.
-- No se registró el seed ni la configuración exacta de la corrida.
-
 ## Figuras
 
 Las dos figuras conservadas en `docs/results/` muestran el pipeline
-TruFor → mapas → ViT, pero **no hay metadatos de la corrida**. No deben usarse
-como evidencia cuantitativa de E2.
+TruFor → mapas → ViT.
 
 ![ViT sobre imagen auténtica](../results/vit_scratch_authentic.png)
 

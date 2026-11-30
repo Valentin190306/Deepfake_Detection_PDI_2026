@@ -48,21 +48,6 @@ El resultado alcanzó para dejar `log05` como configuración calibrada en
 `detect.py` de la rama `local`, pero no para afirmar que sea una mejora general.
 Es un experimento exploratorio, no una conclusión metodológica.
 
-## Límites
-
-- 21 imágenes es una muestra muy chica; un solo caso cambia la métrica.
-- No se conservaron las 21 imágenes ni los CSV del barrido.
-- No se registró la fecha exacta ni la versión de TruFor usada.
-- El resultado está repartido entre dos ramas: el script en `testing`, la
-  variante y los umbrales en `local`.
-- **Hoy no se puede reproducir desde `main`**: `preproc_test.py` no está en
-  `main` y `log05` tampoco existe en `src/preprocess.py`.
-
-## Artefactos
-
-Ninguno conservado en el repo. El script está en `testing`; la implementación de
-`log05` y los umbrales están en `local`.
-
 ## Reproducción
 
 Para reproducirlo desde `main` habría que:
