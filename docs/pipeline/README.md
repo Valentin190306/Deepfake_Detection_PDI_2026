@@ -13,6 +13,7 @@ Para decisiones, evidencia y experimentos, ver
 |---|---|
 | Entender el flujo completo | esta página |
 | Ver un diagrama de conjunto | [diagram.md](diagram.md) |
+| Ver el diagrama de inferencia | [inference.md#diagrama-del-flujo-de-inferencia](inference.md#diagrama-del-flujo-de-inferencia) |
 | Preparar los datasets | [data.md](data.md) |
 | Extraer mapas de TruFor | [trufor.md](trufor.md) |
 | Entrenar el clasificador | [training.md](training.md) |

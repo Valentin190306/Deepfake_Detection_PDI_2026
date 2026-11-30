@@ -14,6 +14,93 @@ La decisión del sistema la da `src/predict.py` (o `src/app.py`), que corren el
 pipeline completo sobre imágenes propias. El notebook conserva la misma lógica
 para Colab.
 
+## Diagrama del flujo de inferencia
+
+Vista de ejecución de `src/predict.py`: la imagen entra a TruFor, sus mapas y el
+RGB se normalizan a `S×S`, y el clasificador produce la probabilidad. Los pasos
+internos de cada bloque están en las secciones siguientes.
+
+```mermaid
+flowchart TB
+    subgraph S1["Carga"]
+        direction TB
+        C1[("best.pt + _meta.json")]
+        C2["load_predictor()"]
+        C1 --> C2
+    end
+
+    subgraph S2["Preparación"]
+        direction TB
+        P1["imagen RGB"]
+        P2["variante + max_side"]
+        P3["TruFor congelado"]
+        P1 --> P2 --> P3
+    end
+
+    subgraph S3["Evidencia de TruFor"]
+        direction TB
+        E1["score + mapa + confianza"]
+        P3 --> E1
+    end
+
+    subgraph S4["Clasificador"]
+        direction TB
+        M1["mapas + RGB → S×S<br/>5 canales"]
+        M2["Swin-T (stem 3→5)"]
+        M3["cabeza + prior"]
+        M4["probabilidad"]
+        M1 --> M2 --> M3 --> M4
+    end
+
+    subgraph S5["Salida"]
+        direction TB
+        O1["prob ≥ thr → veredicto"]
+        O2["score ≥ thr_trufor → veredicto TruFor"]
+        O3[("PNG / CSV")]
+        O1 --> O3
+        O2 --> O3
+    end
+
+    C2 -.-> P3
+    C2 -.-> M2
+    P2 -->|"RGB"| M1
+    E1 -->|"mapa + conf"| M1
+    E1 -->|"score / prior"| M3
+    M4 --> O1
+    E1 --> O2
+```
+
+Fallback en texto:
+
+```text
+imagen RGB
+   │  variante + max_side
+   ▼
+TruFor (congelado)
+   │  score + mapa + confianza
+   ▼
+mapas + RGB → S×S  (5 canales)
+   │
+   ▼
+Swin-T (stem 3→5)
+   │  + prior del score (si use_score / residual)
+   ▼
+cabeza → probabilidad
+   │
+   ├── prob ≥ thr → veredicto del modelo
+   └── score ≥ thr_trufor → veredicto TruFor
+```
+
+Puntos que el diagrama deja explícitos:
+
+- `load_predictor()` lee la variante, `S`, `max_side`, `heat_mode` y `conf_mode`
+  de `_meta.json`, y `thr` / `thr_trufor` del checkpoint.
+- TruFor ve el RGB a resolución nativa; Swin ve el RGB reescalado a `S×S` y los
+  mapas normalizados.
+- El `score` de TruFor entra al clasificador como prior (si `use_score`) y como
+  residual (si `residual`).
+- La decisión es la del modelo; el veredicto de TruFor se reporta aparte.
+
 ## TruFor solo (`src/detect.py`)
 
 ```bash
