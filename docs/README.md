@@ -27,13 +27,7 @@ datos → TruFor → entrenamiento → evaluación.
 
 ## Experimentos
 
-- [Índice de experimentos](experiments/README.md)
-- [Plantilla para una ficha nueva](experiments/_template.md)
-- [Qué falta: ablaciones y huecos de evidencia](experiments/README.md#qué-falta)
-
-Cada ficha declara qué evidencia existe y qué se puede reproducir. La regla es no
-inventar números: si no hay artefactos, se escribe **“reportado, no
-reproducible”**.
+- [Resumen de experimentos](experiments/resumen.md)
 
 ## Resultados y figuras
 

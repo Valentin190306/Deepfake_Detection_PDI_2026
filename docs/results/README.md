@@ -16,4 +16,4 @@ del clasificador ViT, no al Swin-T actual. **No usarlas como evidencia
 cuantitativa**; sirven como ilustración cualitativa del pipeline
 TruFor → mapas → clasificador.
 
-Se referencian desde [E2 — ViT desde cero](../experiments/E2-vit-scratch.md).
+Se referencian desde [E2 — ViT desde cero](../experiments/resumen.md).

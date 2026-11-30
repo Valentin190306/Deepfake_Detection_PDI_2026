@@ -75,7 +75,7 @@ python src/eval.py ... --ckpt runs/swin_partial/best.pt --out runs/eval_06 --thr
 Con una validación 77% manipulada, el umbral de F1 se corre hacia predecir
 positivo y puede marcar casi cualquier foto auténtica como trucada. Por eso el
 default es balanced accuracy. El detalle está en
-[E8](../experiments/E8-threshold.md).
+[E8](../experiments/resumen.md).
 
 ## Métricas
 
@@ -128,7 +128,7 @@ La lectura que importa:
 Las cifras de arriba son un ejemplo que figuraba en el README anterior
 (`f5cdbcd`). **No hay `metrics.json` ni `predictions.csv` en el repo que las
 respalde**; están reportadas, no son reproducibles. Ver
-[E4](../experiments/E4-swin-coco.md).
+[E4](../experiments/resumen.md).
 
 ## Test cross-dataset
 
@@ -198,11 +198,11 @@ Checklist:
 
 ## Decisiones y evidencia
 
-- [E4 — Swin-T + COCOInpaint](../experiments/E4-swin-coco.md): qué se quería medir
+- [E4 — Swin-T + COCOInpaint](../experiments/resumen.md): qué se quería medir
   y qué falta.
-- [E8 — Umbral por balanced accuracy](../experiments/E8-threshold.md): el caso de
+- [E8 — Umbral por balanced accuracy](../experiments/resumen.md): el caso de
   85% de falsos positivos con F1.
-- [Qué falta](../experiments/README.md#qué-falta): seeds, ablaciones y test
+- [Qué falta](../experiments/resumen.md#huecos-comunes): seeds, ablaciones y test
   externo.
 
 ## Checklist de la etapa

@@ -327,11 +327,11 @@ Checklist:
 
 ## Decisiones y evidencia
 
-- [E0 — TruFor solo](../experiments/E0-trufor-baseline.md): scores de las muestras
+- [E0 — TruFor solo](../experiments/resumen.md): scores de las muestras
   oficiales y de los casos sintéticos.
-- [E1 — Preprocesamiento](../experiments/E1-preproc-sweep.md): por qué la variante
+- [E1 — Preprocesamiento](../experiments/resumen.md): por qué la variante
   importa.
-- [E8 — Umbral](../experiments/E8-threshold.md): por qué el clasificador no usa
+- [E8 — Umbral](../experiments/resumen.md): por qué el clasificador no usa
   0.5.
 - `src/predict.py` es la referencia de código del pipeline completo; `src/app.py`
   reutiliza su lógica para la demo web. `src/detect.py` y la sección 10 del

@@ -37,7 +37,7 @@ Swin-T preentrenado, stem 3→5 (RGB + mapa + confianza)  ──►  P(manipulad
 > **Documentación detallada:** [índice de `docs/`](docs/README.md) ·
 > [pipeline etapa por etapa](docs/pipeline/README.md) ·
 > [glosario de términos](docs/glossary.md) ·
-> [registro de experimentos](docs/experiments/README.md).
+> [registro de experimentos](docs/experiments/resumen.md).
 
 ---
 
@@ -188,22 +188,10 @@ coincida con la del notebook; como ya viene a 512×512, el límite no cambia nad
 | [Colab](docs/pipeline/colab.md) | orden de celdas, variables, reanudación, tiempos |
 | [históricos](docs/pipeline/legacy.md) | TruFor-only, ViT desde cero, runner local |
 | [glosario](docs/glossary.md) | loss, logit, prior, residual, AUC, balanced accuracy y el vocabulario del proyecto |
-
-### 3.3 Reglas de oro
-
-1. **Un cache por dataset**: no mezclar claves en el mismo directorio.
-2. **`--size` tiene que coincidir** con el cache empaquetado y con el backbone.
-3. **Al cambiar grupos, `--pairs` o datasets, borrar `runs/splits.json`**.
-4. **No aplicar aumentos fotométricos después de TruFor**: desincronizan los mapas.
-5. **IMD2020 está inflado** porque es el set de entrenamiento de TruFor. El número
-   honesto es COCOInpaint o un test externo.
-
-Los directorios `data/`, `cache/`, `packed/`, `runs/` y `third_party/` están en
-`.gitignore`: no se versionan.
-
+|[Despliegue de gradio](docs/deploy.md) | procedimiento de despliegue de frontend para uso del clasificador |
 ---
 
-## 4. Advertencias metodológicas
+## 4. Advertencias
 
 1. **TruFor se entrenó con IMD2020.** Las métricas sobre ese dataset están
    infladas: el modelo ya vio esas imágenes. El número honesto es el de un test
@@ -240,9 +228,7 @@ Los directorios `data/`, `cache/`, `packed/`, `runs/` y `third_party/` están en
    implementado.
 7. **ViT desde cero con ~1000–2400 imágenes** fue el punto más débil del primer
    diseño. El prior + logit residual buscaban no arrancar peor que TruFor,
-   pero también ofrecían una salida trivial: copiar el score. En el primer run el
-   ViT quedó con **Spearman −0.96** contra el prior y AUC idéntico al baseline;
-   la loss auxiliar (`--aux-weight`) es el remedio, y la ablación
+   pero también ofrecían una salida trivial: copiar el score.
    `--no-score --no-residual` dice si los mapas alcanzan por sí solos. Por eso el
    default ahora es un backbone preentrenado y `--backbone scratch` quedó como
    control.
@@ -284,7 +270,7 @@ notebooks/
 docs/
   README.md              índice de la documentación
   pipeline/              guía etapa por etapa del flujo actual
-  experiments/           fichas E0–E8 y criterio de evidencia
+  experiments/           resumen consolidado de E0–E8
   results/               figuras conservadas
 ```
 
@@ -293,9 +279,9 @@ docs/
 ## 6. Estado de la documentación
 
 - **Pipeline actual**: documentado en [`docs/pipeline/`](docs/pipeline/README.md).
-- **Experimentos**: documentados en [`docs/experiments/`](docs/experiments/README.md).
+- **Experimentos**: documentados en [`docs/experiments/`](docs/experiments/resumen.md).
   E0, E1, E6, E7 y E8 tienen números medidos; E2, E3 y E5 están reportados sin
   artefactos; E4 tiene el código completo pero no hay runs conservados. Las
-  ablaciones pendientes están en [“Qué falta”](docs/experiments/README.md#qué-falta).
+  ablaciones pendientes están en [“Huecos comunes”](docs/experiments/resumen.md#huecos-comunes).
 - **Ramas históricas**: `local` y `testing` todavía no están fusionadas. Lo que
   aportan está resumido en [`docs/pipeline/legacy.md`](docs/pipeline/legacy.md).

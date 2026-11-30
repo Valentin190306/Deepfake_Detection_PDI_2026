@@ -43,11 +43,11 @@ Scripts asociados:
 
 Resultados documentados:
 
-- [E0 — TruFor solo](../experiments/E0-trufor-baseline.md): las muestras oficiales
+- [E0 — TruFor solo](../experiments/resumen.md): las muestras oficiales
   dan ~0.19 / ~0.20 para auténticas y ~0.996 / ~0.998 para manipuladas. Los casos
   sintéticos dan 0.999 (copy-move), 0.998 (splicing), 0.200 (control) y 0.926
   (splicing re-guardado en JPEG 70).
-- [E1 — Barrido de preprocesamiento](../experiments/E1-preproc-sweep.md): sobre 21
+- [E1 — Barrido de preprocesamiento](../experiments/resumen.md): sobre 21
   imágenes propias, `log05` con umbral 0.1315 dio balanced accuracy 0.764 contra
   0.718 de `raw`. La diferencia es de una imagen: es exploratorio.
 
@@ -70,9 +70,9 @@ Dejó la rama propia en cero y se limitó a calibrar el score de TruFor:
 - Spearman **−0.96** contra el score de TruFor;
 - AUC **idéntico al baseline**.
 
-Eso está documentado en [E2](../experiments/E2-vit-scratch.md). La loss auxiliar
-de [E3](../experiments/E3-aux-loss.md) fue el primer remedio; el rediseño con
-backbone preentrenado ([E4](../experiments/E4-swin-coco.md)) fue el segundo.
+Eso está documentado en [E2](../experiments/resumen.md). La loss auxiliar
+de [E3](../experiments/resumen.md) fue el primer remedio; el rediseño con
+backbone preentrenado ([E4](../experiments/resumen.md)) fue el segundo.
 
 El código sigue disponible como control:
 
@@ -112,7 +112,7 @@ raw:   0.3525
 camino: su README describe ViT + IMD2020, pero `train_local.py` usa InpaintCOCO y
 el ViT desde cero. No tiene `src/backbone.py`, `merge_manifests.py` ni
 `prepare_coco_inpaint.py`. El detalle está en
-[E5](../experiments/E5-local-inpaintcoco.md).
+[E5](../experiments/resumen.md).
 
 ## Qué no confundir
 
@@ -146,10 +146,9 @@ Lo que **no** conviene rescatar:
 
 ## Enlaces
 
-- [E0 — TruFor solo](../experiments/E0-trufor-baseline.md)
-- [E1 — Barrido de preprocesamiento](../experiments/E1-preproc-sweep.md)
-- [E2 — ViT desde cero](../experiments/E2-vit-scratch.md)
-- [E3 — Loss auxiliar](../experiments/E3-aux-loss.md)
-- [E5 — Pipeline local con InpaintCOCO](../experiments/E5-local-inpaintcoco.md)
-- [Estado de las ramas](../experiments/README.md)
+- [E0 — TruFor solo](../experiments/resumen.md)
+- [E1 — Barrido de preprocesamiento](../experiments/resumen.md)
+- [E2 — ViT desde cero](../experiments/resumen.md)
+- [E3 — Loss auxiliar](../experiments/resumen.md)
+- [E5 — Pipeline local con InpaintCOCO](../experiments/resumen.md)
 - [Glosario de términos](../glossary.md)

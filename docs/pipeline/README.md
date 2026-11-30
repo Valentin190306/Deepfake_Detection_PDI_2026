@@ -4,7 +4,7 @@ Esta es la guía del pipeline **actual** (`main`). La idea es que se pueda leer 
 arriba abajo, sin saltar entre secciones del README.
 
 Para decisiones, evidencia y experimentos, ver
-[`docs/experiments/`](../experiments/README.md). Para los flujos viejos, ver
+[`docs/experiments/`](../experiments/resumen.md). Para los flujos viejos, ver
 [`legacy.md`](legacy.md).
 
 ## Qué pipeline usar

@@ -14,7 +14,7 @@ confunden.
 - Las fórmulas van en `código` para que se vean igual en GitHub, en un PDF y en
   la terminal.
 - El glosario explica conceptos; **no reporta resultados**. Las métricas y su
-  evidencia están en [`docs/experiments/`](experiments/README.md).
+  evidencia están en [`docs/experiments/`](experiments/resumen.md).
 
 Mapa rápido de las relaciones principales:
 
@@ -223,7 +223,7 @@ es AUC de validación.
 | Softmax | Normaliza un vector de logits para que sume 1. | TruFor la usa por píxel en `pred`. |
 | [Probabilidad](#probabilidad-y-umbral) | Salida en `[0, 1]` que se interpreta como confianza. | `p` del clasificador; score de TruFor. |
 | [Umbral](#probabilidad-y-umbral) | Corte que convierte probabilidad en decisión. | `thr`, `thr_f1`, `--threshold`. |
-| [Loss](#loss) | Función que se minimiza al entrenar. | BCE + loss auxiliar. |
+| [Loss](#loss-pérdida) | Función que se minimiza al entrenar. | BCE + loss auxiliar. |
 | BCE | Binary cross-entropy, cross-entropy para dos clases. | `BCEWithLogitsLoss` en `train.py`. |
 | Cross-entropy | Pérdida estándar para clasificación. | BCE es su caso binario. |
 | Regularización | Técnicas que penalizan complejidad para evitar overfitting. | Weight decay, dropout, drop path. |

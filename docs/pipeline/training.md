@@ -283,17 +283,17 @@ Checklist:
 
 ## Decisiones y evidencia
 
-- [E2 — ViT desde cero](../experiments/E2-vit-scratch.md): por qué el prior
+- [E2 — ViT desde cero](../experiments/resumen.md): por qué el prior
   residual solo llevó a calibrar TruFor.
-- [E3 — Loss auxiliar](../experiments/E3-aux-loss.md): qué agrega y qué falta
+- [E3 — Loss auxiliar](../experiments/resumen.md): qué agrega y qué falta
   medir.
-- [E4 — Swin-T + COCOInpaint](../experiments/E4-swin-coco.md): diseño actual y
+- [E4 — Swin-T + COCOInpaint](../experiments/resumen.md): diseño actual y
   estado de las corridas.
-- [E7 — `--pairs balanced`](../experiments/E7-pairs-balanced.md): qué se gana y
+- [E7 — `--pairs balanced`](../experiments/resumen.md): qué se gana y
   qué se pierde al recortar el manifest.
-- [E8 — Umbral](../experiments/E8-threshold.md): por qué el checkpoint guarda dos
+- [E8 — Umbral](../experiments/resumen.md): por qué el checkpoint guarda dos
   umbrales.
-- [Qué falta](../experiments/README.md#qué-falta): ablaciones pendientes.
+- [Qué falta](../experiments/resumen.md#huecos-comunes): ablaciones pendientes.
 
 ## Checklist de la etapa
 

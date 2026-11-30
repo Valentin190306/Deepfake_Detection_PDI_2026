@@ -68,7 +68,7 @@ versión editada en validación, la métrica mide memorización.
 
 En el repack de Kaggle, `content` da **1606 grupos** contra **2131** por nombre,
 y evita que **186 de 487** imágenes de validación tengan una gemela en train.
-El detalle está en [E6](../experiments/E6-content-grouping.md).
+El detalle está en [E6](../experiments/resumen.md).
 
 ### `--pairs`: escenas con las dos clases
 
@@ -84,7 +84,7 @@ aprender el fondo o el encuadre en vez de la edición.
 
 `balanced` descarta 1194 escenas solo-manipuladas y 148 solo-auténticas:
 **−61% de las manipuladas**. La validación queda con 61 auténticas únicas.
-El detalle está en [E7](../experiments/E7-pairs-balanced.md).
+El detalle está en [E7](../experiments/resumen.md).
 
 > Al cambiar de modo hay que borrar `runs/splits.json`: los grupos cambian y
 > `apply_splits` falla si el split no los conoce.
@@ -170,8 +170,8 @@ Checklist:
 
 ## Enlaces
 
-- [E6 — Agrupamiento por contenido](../experiments/E6-content-grouping.md)
-- [E7 — `--pairs balanced`](../experiments/E7-pairs-balanced.md)
+- [E6 — Agrupamiento por contenido](../experiments/resumen.md)
+- [E7 — `--pairs balanced`](../experiments/resumen.md)
 - [Glosario de términos](../glossary.md)
 - Código: `src/prepare_imd2020.py`, `src/prepare_coco_inpaint.py`,
   `src/merge_manifests.py`

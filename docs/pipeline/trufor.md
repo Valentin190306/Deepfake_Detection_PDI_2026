@@ -228,9 +228,9 @@ Checklist:
 
 ## Decisiones y evidencia
 
-- [E0 — TruFor solo y casos sintéticos](../experiments/E0-trufor-baseline.md):
+- [E0 — TruFor solo y casos sintéticos](../experiments/resumen.md):
   qué tan bien separa TruFor antes de entrenar nada.
-- [E1 — Barrido de preprocesamiento](../experiments/E1-preproc-sweep.md):
+- [E1 — Barrido de preprocesamiento](../experiments/resumen.md):
   comparación de variantes y por qué `log05` quedó como exploratorio.
 - `src/maps.py` documenta la política de normalización.
 - `src/extract_maps.py` documenta el contrato del `.npz` y la reanudabilidad.
