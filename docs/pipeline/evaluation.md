@@ -202,7 +202,7 @@ Checklist:
   y qué falta.
 - [E8 — Umbral por balanced accuracy](../experiments/E8-threshold.md): el caso de
   85% de falsos positivos con F1.
-- [E9 — Pendientes](../experiments/E9-pendientes.md): seeds, ablaciones y test
+- [Qué falta](../experiments/README.md#qué-falta): seeds, ablaciones y test
   externo.
 
 ## Checklist de la etapa

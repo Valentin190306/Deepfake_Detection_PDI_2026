@@ -35,12 +35,38 @@ Cada ficha aclara ese límite.
 
 | Rama | Aporta |
 |---|---|
-| `main` | Pipeline actual, E2–E4 y E6–E8; el código de E9 |
+| `main` | Pipeline actual, E2–E4 y E6–E8 |
 | `local` | Variante `log05`, umbrales calibrados de E1 y el runner de E5 |
 | `testing` | E0, el script de E1 y la documentación del detector TruFor-only |
 
 Las ramas `local` y `testing` todavía no están fusionadas. Por eso algunas fichas
 apuntan a archivos que no están en `main`; se indica explícitamente en cada una.
+
+## Qué falta
+
+El código de las ablaciones existe en `src/train.py`, pero no hay corridas
+guardadas que las comparen. Lo pendiente, en orden de prioridad:
+
+| Ablación | Flag | Qué mide |
+|---|---|---|
+| ¿Aportan los mapas? | `--channels maps` vs `maps+rgb` | edición vs firma del generador |
+| ¿Aporta el prior de TruFor? | `--no-score` | cuánto depende el modelo del score global |
+| ¿Aporta el residual? | `--no-residual` | si sumar el prior crea un atajo |
+| ¿Aporta la loss auxiliar? | `--aux-weight 0` / `0.5` / `1.0` | si la rama propia aprende algo |
+| ¿Qué backbone conviene? | `--backbone swin_t` / `vit_s16` / `vit_b16` / `convnext_t` | arquitectura con los mismos datos |
+| ¿Cuánto fine-tuning? | `--ft linear` / `partial` / `full` | transfer vs fine-tuning |
+| ¿Cuánto importa el seed? | `--seed 0` / `1` / `2` | estabilidad del AUC y del umbral |
+| ¿Generaliza fuera de dominio? | `--split all --dataset coco` | COCOInpaint como test externo |
+
+Para cerrar un hueco: correr la ablación, guardar `config.json`, `log.csv`,
+`metrics.json`, `predictions.csv` y `best.pt` en `runs/<id>/`, anotar el comando
+y el seed, y crear la ficha `E<n>-<slug>.md` con la plantilla. La prioridad es
+comparar `linear`, `partial` y `full` con el mismo manifest y seed, repetir el
+mejor con tres seeds, y correr `--channels maps --no-score --no-residual` para
+separar edición de firma del generador.
+
+Tampoco se conservan en el repo `runs/`, `cache/`, `packed/`, `third_party/`, el
+conjunto de 21 imágenes de E1 ni los CSV del barrido de preprocesamiento.
 
 ## Convenciones
 

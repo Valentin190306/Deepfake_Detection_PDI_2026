@@ -293,7 +293,7 @@ Checklist:
   qué se pierde al recortar el manifest.
 - [E8 — Umbral](../experiments/E8-threshold.md): por qué el checkpoint guarda dos
   umbrales.
-- [E9 — Pendientes](../experiments/E9-pendientes.md): ablaciones que faltan.
+- [Qué falta](../experiments/README.md#qué-falta): ablaciones pendientes.
 
 ## Checklist de la etapa
 

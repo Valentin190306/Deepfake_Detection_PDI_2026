@@ -273,7 +273,7 @@ notebooks/
 docs/
   README.md              índice de la documentación
   pipeline/              guía etapa por etapa del flujo actual
-  experiments/           fichas E0–E9 y criterio de evidencia
+  experiments/           fichas E0–E8 y criterio de evidencia
   results/               figuras conservadas
 ```
 
@@ -284,7 +284,7 @@ docs/
 - **Pipeline actual**: documentado en [`docs/pipeline/`](docs/pipeline/README.md).
 - **Experimentos**: documentados en [`docs/experiments/`](docs/experiments/README.md).
   E0, E1, E6, E7 y E8 tienen números medidos; E2, E3 y E5 están reportados sin
-  artefactos; E4 tiene el código completo pero no hay runs conservados; E9 lista
-  las ablaciones pendientes.
+  artefactos; E4 tiene el código completo pero no hay runs conservados. Las
+  ablaciones pendientes están en [“Qué falta”](docs/experiments/README.md#qué-falta).
 - **Ramas históricas**: `local` y `testing` todavía no están fusionadas. Lo que
   aportan está resumido en [`docs/pipeline/legacy.md`](docs/pipeline/legacy.md).
