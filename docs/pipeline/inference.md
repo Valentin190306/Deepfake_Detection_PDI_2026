@@ -55,9 +55,6 @@ flowchart TB
         direction TB
         O1["prob ≥ thr → veredicto"]
         O2["score ≥ thr_trufor → veredicto TruFor"]
-        O3[("PNG / CSV")]
-        O1 --> O3
-        O2 --> O3
     end
 
     C2 -.-> M2
