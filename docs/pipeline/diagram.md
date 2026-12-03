@@ -11,10 +11,9 @@ flowchart TB
 
     subgraph S2["TruFor"]
         direction TB
-        M1["preprocess"]
-        M2["TruFor congelado"]
-        M3["score + mapa + confianza"]
-        M1 --> M2 --> M3
+        M1["TruFor congelado"]
+        M2["score + mapa + confianza"]
+        M1 --> M2
     end
 
     subgraph S3["Cache"]
@@ -49,7 +48,7 @@ flowchart TB
     end
 
     D2 --> M1
-    M3 --> C1
+    M2 --> C1
     C3 --> T1
     T3 --> E1
     T3 -.-> I1

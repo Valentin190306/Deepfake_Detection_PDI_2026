@@ -72,7 +72,7 @@ Fallback en texto:
 
 ```text
 imagen RGB
-   │  variante + max_side
+   │
    ▼
 TruFor (congelado)
    │  score + mapa + confianza
